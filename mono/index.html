@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mono Teleprompter: the teleprompter that follows your voice</title>
+    <meta name="description" content="Paste a script and read it back while Mono Teleprompter scrolls to follow your voice. Record yourself as you read — all on your device, private by design.">
+
+    <meta property="og:title" content="Mono Teleprompter: the teleprompter that follows your voice">
+    <meta property="og:description" content="Paste a script, read it back, and let it scroll to match your voice. Record while you read, with your camera and even an external mic. Private by design.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://cassandrastudios.com/mono">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --ink: #1a1a1a;
+            --muted: #666;
+            --faint: #888;
+            --line: #ececec;
+            --accent: #7C5CFF;
+            --bg: #fafafa;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap { max-width: 880px; margin: 0 auto; padding: 0 1.5rem; }
+
+        /* Hero */
+        header { text-align: center; padding: 5.5rem 1.5rem 4rem; }
+        .mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -0.01em;
+            margin-bottom: 2.75rem;
+            color: var(--ink);
+        }
+        .mark .dot {
+            width: 11px; height: 11px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: inline-block;
+        }
+        h1 {
+            font-size: clamp(2.3rem, 6vw, 3.4rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+            margin-bottom: 1.1rem;
+        }
+        .tagline {
+            font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+            color: var(--muted);
+            max-width: 38ch;
+            margin: 0 auto 2.25rem;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--faint);
+            border: 1px solid var(--line);
+            background: #fff;
+            border-radius: 999px;
+            padding: 0.5rem 1.1rem;
+        }
+        .badge strong { color: var(--ink); }
+
+        section { padding: 3.25rem 0; border-top: 1px solid var(--line); }
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.75rem;
+            text-align: center;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+        }
+        .step {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 1.5rem;
+        }
+        .step .n {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.9rem;
+        }
+        .step h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.4rem; }
+        .step p { font-size: 0.95rem; color: var(--muted); }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.1rem 2rem;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+        .feature { display: flex; gap: 0.75rem; align-items: flex-start; }
+        .feature .ico { font-size: 1.1rem; line-height: 1.5; }
+        .feature h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.15rem; }
+        .feature p { font-size: 0.92rem; color: var(--muted); }
+
+        .price-card {
+            max-width: 440px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+        }
+        .price-card .kicker {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+        }
+        .price-card .plans {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.25rem 2rem;
+            margin: 1.25rem 0;
+        }
+        .price-card .plan .amt { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+        .price-card .plan .per { font-size: 0.85rem; color: var(--faint); }
+        .price-card .trial { font-size: 0.95rem; color: var(--muted); }
+        .price-note { font-size: 0.8rem; color: var(--faint); max-width: 48ch; margin: 1rem auto 0; }
+
+        .privacy-blurb { max-width: 600px; margin: 0 auto; text-align: center; color: var(--muted); }
+        .privacy-blurb strong { color: var(--ink); }
+
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 2.75rem 1.5rem 3.5rem;
+            text-align: center;
+            color: var(--faint);
+            font-size: 0.88rem;
+            line-height: 1.9;
+        }
+        footer nav {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        footer a { color: var(--ink); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+        .legal { color: var(--faint); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap">
+            <div class="mark"><span class="dot"></span> Mono Teleprompter</div>
+            <h1>The teleprompter that follows your voice.</h1>
+            <p class="tagline">Paste your script and read it back. Mono scrolls to match your voice — and records you as you read.</p>
+            <span class="badge"><strong>Coming soon</strong> &nbsp;to the App&nbsp;Store</span>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <section id="how">
+            <h2>How it works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="n">1</div>
+                    <h3>Paste your script</h3>
+                    <p>Drop in any text — a monologue, a pitch, a video script. Style the size, spacing and font to read comfortably.</p>
+                </div>
+                <div class="step">
+                    <div class="n">2</div>
+                    <h3>Read it back</h3>
+                    <p>Mono follows your voice and scrolls at your pace — speeding up or slowing down smoothly, never jumping.</p>
+                </div>
+                <div class="step">
+                    <div class="n">3</div>
+                    <h3>Record as you go</h3>
+                    <p>Record yourself with the front or back camera while the script scrolls. The prompter text never shows up in your video.</p>
+                </div>
+                <div class="step">
+                    <div class="n">4</div>
+                    <h3>Keep your takes</h3>
+                    <p>Every take lands in your gallery. Save to Photos, share the video, or export just the audio.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="features">
+            <h2>Built for talking to camera</h2>
+            <div class="features">
+                <div class="feature">
+                    <span class="ico">🎙️</span>
+                    <div>
+                        <h3>Voice-follow scrolling</h3>
+                        <p>On-device speech keeps the script on your reading line as you speak — pause, re-take a line, it keeps up.</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <span class="ico">🎥</span>
+                    <div>
+                        <h3>Record while you read</h3>
+                        <p>Front or back camera, portrait or landscape, with resolution and aspect ratios for Reels, TikTok and Shorts.</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <span class="ico">🎚️</span>
+                    <div>
+                        <h3>External mic ready</h3>
+                        <p>Plug in or pair a mic like a DJI Mic and Mono records through it instead of the built-in one.</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <span class="ico">🌙</span>
+                    <div>
+                        <h3>Dim &amp; focus</h3>
+                        <p>Dim the camera, spotlight the current line, and mirror the text — so your eyes stay on the lens.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="privacy">
+            <h2>Private by design</h2>
+            <p class="privacy-blurb">
+                <strong>No account. No backend.</strong> Your scripts and recordings never leave your device.
+                Voice-follow uses Apple's on-device speech, and nothing is uploaded or sold.
+                Read our <a href="/mono/privacy">Privacy&nbsp;Policy</a>.
+            </p>
+        </section>
+
+        <section id="pricing">
+            <h2>Mono Pro</h2>
+            <div class="price-card">
+                <div class="kicker">Free to start</div>
+                <div class="plans">
+                    <div class="plan">
+                        <div class="amt">$4.99</div>
+                        <div class="per">/ month</div>
+                    </div>
+                    <div class="plan">
+                        <div class="amt">$24.99</div>
+                        <div class="per">/ year</div>
+                    </div>
+                    <div class="plan">
+                        <div class="amt">$39.99</div>
+                        <div class="per">once · lifetime</div>
+                    </div>
+                </div>
+                <p class="trial">Record up to 5 videos a month for free — exportable, no watermark. Go Pro for unlimited recording, or unlock it forever with a one-time purchase.</p>
+                <p class="price-note">
+                    Subscriptions auto renew unless cancelled at least 24 hours before the end of the period.
+                    Manage or cancel anytime in your Apple Account settings. See
+                    <a href="/mono/terms">Terms of Use</a>.
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <nav>
+            <a href="/mono/privacy">Privacy Policy</a>
+            <a href="/mono/terms">Terms of Use</a>
+            <a href="/mono/contact">Contact &amp; Support</a>
+            <a href="https://cassandrastudios.com">Cassandra Studios</a>
+        </nav>
+        <div class="legal">
+            © 2026 Cassandra Studios EOOD · Sofia, Bulgaria · VAT BG206817882<br>
+            <a href="mailto:hello@cassandrastudios.com">hello@cassandrastudios.com</a>
+        </div>
+    </footer>
+</body>
+</html>
