@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>lovey dovey: little notes on each other's home screen</title>
+    <meta name="description" content="Draw little notes and send them straight to your partner's, friend's or family's home-screen widget. No sign-up, no ads.">
+    <meta property="og:title" content="lovey dovey: little notes on each other's home screen">
+    <meta property="og:description" content="Doodle a note, add a photo or sticker, and it pops up on their widget. Play little games together too.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://cassandrastudios.com/loveydovey">
+    <meta property="og:image" content="https://cassandrastudios.com/loveydovey/icon.png">
+    <link rel="icon" href="/loveydovey/icon.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --ink: #1a1a1a; --muted: #666; --faint: #888; --line: #f1e4e8; --accent: #FF5C8A; --bg: #fffafb; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+        .wrap { max-width: 880px; margin: 0 auto; padding: 0 1.5rem; }
+        header { text-align: center; padding: 5rem 1.5rem 4rem; background: linear-gradient(180deg, #ffe3ec 0%, #fff6d9 70%, var(--bg) 100%); }
+        .icon { width: 108px; height: 108px; border-radius: 24px; box-shadow: 0 10px 30px rgba(255, 92, 138, 0.25); margin-bottom: 2rem; }
+        h1 { font-size: clamp(2.3rem, 6vw, 3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 1.1rem; }
+        .tagline { font-size: clamp(1.05rem, 2.5vw, 1.25rem); color: var(--muted); max-width: 38ch; margin: 0 auto 2.25rem; }
+        .badge { display: inline-block; font-size: 0.85rem; font-weight: 600; color: var(--faint); border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.5rem 1.1rem; }
+        .badge strong { color: var(--ink); }
+        section { padding: 3.25rem 0; border-top: 1px solid var(--line); }
+        h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1.75rem; text-align: center; }
+        .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; }
+        .step { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; }
+        .step .n { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; margin-bottom: 0.9rem; }
+        .step h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.4rem; }
+        .step p { font-size: 0.95rem; color: var(--muted); }
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.1rem 2rem; max-width: 680px; margin: 0 auto; }
+        .feature { display: flex; gap: 0.75rem; align-items: flex-start; }
+        .feature .ico { font-size: 1.1rem; line-height: 1.5; }
+        .feature h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.15rem; }
+        .feature p { font-size: 0.92rem; color: var(--muted); }
+        .privacy-blurb { max-width: 600px; margin: 0 auto; text-align: center; color: var(--muted); }
+        .privacy-blurb strong { color: var(--ink); }
+        .privacy-blurb a { color: var(--ink); }
+        footer { border-top: 1px solid var(--line); padding: 2.75rem 1.5rem 3.5rem; text-align: center; color: var(--faint); font-size: 0.88rem; line-height: 1.9; }
+        footer nav { margin-bottom: 1.5rem; display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+        footer a { color: var(--ink); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap">
+            <img class="icon" src="/loveydovey/icon.png" alt="lovey dovey app icon">
+            <h1>Little notes on each other's home screen.</h1>
+            <p class="tagline">Doodle something sweet, add a photo or a sticker, and it pops up on their widget.</p>
+            <span class="badge"><strong>Coming soon</strong> &nbsp;to the App&nbsp;Store</span>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <section id="how">
+            <h2>How it works</h2>
+            <div class="steps">
+                <div class="step"><div class="n">1</div><h3>Connect</h3><p>Share a private code with your partner, a friend or family. No sign-up, just a name.</p></div>
+                <div class="step"><div class="n">2</div><h3>Draw a note</h3><p>Doodle, write, drop in stickers and photos, pick a background.</p></div>
+                <div class="step"><div class="n">3</div><h3>It lands on their widget</h3><p>Your note shows up right on their home screen. Tap to cycle between connections.</p></div>
+            </div>
+        </section>
+
+        <section id="features">
+            <h2>Made for the little moments</h2>
+            <div class="features">
+                <div class="feature"><span class="ico">🖍️</span><div><h3>Draw anything</h3><p>Brushes, colours, text in different fonts, and zoom in for the details.</p></div></div>
+                <div class="feature"><span class="ico">📸</span><div><h3>Photos &amp; cutouts</h3><p>Add a photo, crop it, frame it, or lift the subject right out.</p></div></div>
+                <div class="feature"><span class="ico">💞</span><div><h3>Many connections</h3><p>Partner, best friend, mum: each gets their own little space.</p></div></div>
+                <div class="feature"><span class="ico">🎲</span><div><h3>Play together</h3><p>Simple turn-based games to play with your connections.</p></div></div>
+            </div>
+        </section>
+
+        <section id="privacy">
+            <h2>Just between you</h2>
+            <p class="privacy-blurb">
+                <strong>No sign-up. No ads. No tracking.</strong> Notes are shared only with the people in your connection,
+                and you can unsend any note at any time. Read our <a href="/loveydovey/privacy">Privacy&nbsp;Policy</a>.
+            </p>
+        </section>
+    </div>
+
+    <footer>
+        <nav>
+            <a href="/loveydovey/privacy">Privacy Policy</a>
+            <a href="/loveydovey/terms">Terms of Use</a>
+            <a href="/loveydovey/contact">Contact &amp; Support</a>
+            <a href="https://cassandrastudios.com">Cassandra Studios</a>
+        </nav>
+        <div>
+            © 2026 Cassandra Studios EOOD · Sofia, Bulgaria · VAT BG206817882<br>
+            <a href="mailto:hello@cassandrastudios.com">hello@cassandrastudios.com</a>
+        </div>
+    </footer>
+</body>
+</html>
