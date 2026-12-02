@@ -84,7 +84,7 @@
         <p>We advertise the App on the App Store with Apple Search Ads. To measure which ads work, the App uses Apple's <strong>AdServices</strong> framework to get an attribution token, which RevenueCat exchanges with Apple to learn whether the install came from one of our ad campaigns (for example, the campaign and search keyword). This does <strong>not</strong> use the advertising identifier (IDFA), does not track you across other companies' apps or websites, and does not require App Tracking Transparency permission.</p>
 
         <h3>g) Usage analytics (PostHog)</h3>
-        <p>We use <strong>PostHog</strong> to understand how the App is used, mainly where people drop off during onboarding and on the subscription screen. The App sends events such as "App opened", "onboarding step viewed", "permissions granted or denied", "subscription screen viewed", "plan selected", and "purchase started, completed, or cancelled", along with the random app user ID (the same one RevenueCat uses) and basic device information (device model, iOS version, App version, language). RevenueCat also sends subscription events (such as a trial starting) to PostHog under that same random ID. PostHog may use the IP address of the request to estimate an approximate location such as your country. Analytics <strong>never</strong> include your scripts, recordings, audio, transcripts, name, or email, and are not used for advertising.</p>
+        <p>We use <strong>PostHog</strong> to understand how the App is used, mainly where people drop off during onboarding and on the subscription screen. The App sends events such as "App opened", "onboarding step viewed", "permissions granted or denied", "subscription screen viewed", "plan selected", and "purchase started, completed, or cancelled", along with the random app user ID (the same one RevenueCat uses) and basic device information (device model, iOS version, App version, language). RevenueCat also sends subscription events (such as a trial starting) to PostHog under that same random ID. We have configured PostHog to discard IP addresses and not to look up any location. Analytics <strong>never</strong> include your scripts, recordings, audio, transcripts, name, or email, and are not used for advertising.</p>
 
         <h3>h) Diagnostics</h3>
         <p>If you have enabled Apple's optional "Share With App Developers" setting, Apple may provide us with aggregated, anonymized crash and performance reports. This is controlled by you in iOS Settings and contains none of your recordings, audio, or scripts.</p>
@@ -92,7 +92,7 @@
         <h2>3. What we do <strong>not</strong> collect</h2>
         <ul>
             <li>We do not collect your name, email address, phone number, or contacts.</li>
-            <li>We do not access your device's location (GPS). Analytics may estimate an approximate country from your IP address.</li>
+            <li>We do not collect your location, precise or approximate.</li>
             <li>We do not upload or store your recordings, audio, transcripts, or scripts on any server.</li>
             <li>We do not read your existing photo library.</li>
             <li>We do not use the advertising identifier (IDFA), we do not track you across other companies' apps or websites, and we do not sell personal data.</li>
