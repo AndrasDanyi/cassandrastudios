@@ -30,7 +30,7 @@
     <main>
         <a class="backlink" href="/loveydovey">← lovey dovey</a>
         <h1>Privacy Policy</h1>
-        <p class="updated"><strong>Last updated: 2 December 2026</strong></p>
+        <p class="updated"><strong>Last updated: 3 December 2026</strong></p>
 
         <p class="intro">This Privacy Policy explains how <strong>Cassandra Studios EOOD</strong> ("we", "us", "our") handles information in connection with the <strong>lovey dovey</strong> mobile application and its home-screen widget (together, the "App").</p>
 
@@ -73,6 +73,9 @@
         <h3>c) Notes, reactions and games</h3>
         <p>The content of notes you send, meaning your drawings, text, stickers, background colour and any photos you add, is stored in <strong>Google Cloud Firestore</strong> (Firebase), in the EU multi-region, so that the members of that connection can receive it. Alongside each note we store the time it was sent, a scheduled delivery time if you set one, emoji reactions, and simple delivered/seen markers. If you play games, the game board, turns and scores are stored in the same connection. Data is encrypted in transit and at rest by Google. Access requires the App's sign-in and the connection code; <strong>keep your code private</strong>, as anyone who has it can join that connection.</p>
 
+        <h3>c2) Drawing together live</h3>
+        <p>If you use <strong>Draw together</strong>, the shared board for a connection (strokes, text, stickers, photos and background colour) is stored in <strong>Google Firebase Realtime Database</strong>, in the EU (Belgium), so both members of the connection see changes as they happen. While you have the board open, your display name is shown to the other member as being on the board; this is removed when you leave. The board stays until a member of the connection clears it. If you save the board as a note, it is stored like any other note (see above).</p>
+
         <h3>d) Photos and camera</h3>
         <p>You can add a photo to a note by taking one with the <strong>camera</strong> (with your permission) or by picking one with the iOS photo picker, which only shares the specific photo you choose. Photos are reduced to a small copy (about 600 pixels) before being sent. The optional "lift subject" cutout runs <strong>entirely on your device</strong> using Apple's Vision framework. If you save a note to your photo library, the App asks for <strong>add-only</strong> access and does not read your existing photos. You can change these permissions anytime in <em>iOS Settings → Privacy &amp; Security</em>.</p>
 
@@ -113,7 +116,7 @@
         <h2>6. Service providers</h2>
         <p>We use the following processors only to run the App:</p>
         <ul>
-            <li><strong>Google (Firebase Authentication and Cloud Firestore)</strong>: anonymous sign-in and storage of connections, notes and games. See <a href="https://firebase.google.com/support/privacy">Firebase Privacy and Security</a>.</li>
+            <li><strong>Google (Firebase Authentication, Cloud Firestore and Realtime Database)</strong>: anonymous sign-in and storage of connections, notes, games and the shared Draw together board. See <a href="https://firebase.google.com/support/privacy">Firebase Privacy and Security</a>.</li>
             <li><strong>Supabase</strong>: hosts the small function that sends notifications. See <a href="https://supabase.com/privacy">Supabase Privacy Policy</a>.</li>
             <li><strong>Apple</strong>: the App Store, push notifications (APNs), camera and photo APIs. See <a href="https://www.apple.com/legal/privacy/">Apple's Privacy Policy</a>.</li>
         </ul>
@@ -123,6 +126,7 @@
         <ul>
             <li><strong>Unsend:</strong> you can unsend any note you sent. Its content is erased from the database and it disappears from the other person's phone.</li>
             <li><strong>Notes and games</strong> otherwise remain stored in the connection so both people can see their history.</li>
+                <li><strong>Draw together board:</strong> either member can clear it at any time with the trash button, which erases it from our database.</li>
             <li><strong>Removing a connection</strong> in the App deletes it and its notes from your device. To have a connection and all of its notes and games permanently deleted from our database, email us with the connection code and we will do it within 30 days.</li>
             <li><strong>Local data</strong> is removed when you delete the App.</li>
         </ul>
@@ -137,7 +141,7 @@
         <p>Depending on where you live, you may have rights to access, correct, delete, or restrict the processing of your personal data, or to object to it and to data portability. Because the App has no accounts, please include the relevant connection code in your request so we can find your data. Contact us at <strong><a href="mailto:hello@cassandrastudios.com">hello@cassandrastudios.com</a></strong>. You also have the right to lodge a complaint with your local data protection authority; in Bulgaria this is the Commission for Personal Data Protection (CPDP).</p>
 
         <h2>11. International transfers</h2>
-        <p>Notes are stored in Google's EU region. Our service providers may process limited data (for example push tokens) outside your country, including the United States. Where required, such transfers are protected by appropriate safeguards such as the European Commission's Standard Contractual Clauses.</p>
+        <p>Notes and the Draw together board are stored in Google's EU regions. Our service providers may process limited data (for example push tokens) outside your country, including the United States. Where required, such transfers are protected by appropriate safeguards such as the European Commission's Standard Contractual Clauses.</p>
 
         <h2>12. Changes to this policy</h2>
         <p>We may update this Privacy Policy from time to time. When we do, we will revise the "Last updated" date above and, where appropriate, provide notice within the App or the App Store listing.</p>
