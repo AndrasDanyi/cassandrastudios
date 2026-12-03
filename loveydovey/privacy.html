@@ -42,7 +42,7 @@
         <div class="summary">
             <ul>
                 <li>🙈 <strong>No account needed.</strong> You pick a display name. The App signs in anonymously with a random ID, never your email or phone number.</li>
-                <li>💌 <strong>Notes are shared only within a connection.</strong> Notes, reactions and games are stored in Google Firebase (EU region) so the people who share your private connection code can receive them.</li>
+                <li>💌 <strong>Notes are shared only within a connection.</strong> Notes, reactions and games are stored in Google Firebase (EU region), and photos in notes in Cloudflare R2 (EU), so the people who share your private connection code can receive them.</li>
                 <li>🔔 <strong>Notifications.</strong> Your device's push token is used only to tell your connections' phones that a new note has arrived.</li>
                 <li>📍 <strong>Distance is opt-in.</strong> Only if you and the other person both turn it on, a location rounded to about 1&nbsp;km is shared so the App can show how far apart you are.</li>
                 <li>📷 <strong>Photos are your choice.</strong> Only photos you pick or take are added to a note, in a small, reduced-size copy. We never browse your library.</li>
@@ -82,7 +82,7 @@
         <p><strong>Distance (optional, off by default).</strong> If you turn on "Share distance" for a connection, the App asks for <strong>"While Using the App"</strong> location permission. When you open the App, it reads your approximate location, <strong>rounds it to about 1&nbsp;km</strong> (two decimal places of latitude and longitude) and stores only that rounded value on the connection, so the App can show both of you how far apart you are. Only the distance is shown, not a map. Location is never collected in the background, never used for advertising or tracking, and is shared with no one outside that connection. Turning the setting off deletes your stored location from our database. You can also revoke location permission anytime in <em>iOS Settings → Privacy &amp; Security → Location Services</em>.</p>
 
         <h3>d) Photos and camera</h3>
-        <p>You can add a photo to a note by taking one with the <strong>camera</strong> (with your permission) or by picking one with the iOS photo picker, which only shares the specific photo you choose. Photos are reduced to a small copy (about 600 pixels) before being sent. The optional "lift subject" cutout runs <strong>entirely on your device</strong> using Apple's Vision framework. If you save a note to your photo library, the App asks for <strong>add-only</strong> access and does not read your existing photos. You can change these permissions anytime in <em>iOS Settings → Privacy &amp; Security</em>.</p>
+        <p>You can add a photo to a note by taking one with the <strong>camera</strong> (with your permission) or by picking one with the iOS photo picker, which only shares the specific photo you choose. Photos are reduced to a small copy (about 600 pixels) before being sent. The photo itself is stored in <strong>Cloudflare R2</strong> object storage (Western Europe), in a private bucket that can only be accessed through the App's sign-in; the note in Firestore holds only its position and size. The optional "lift subject" cutout runs <strong>entirely on your device</strong> using Apple's Vision framework. If you save a note to your photo library, the App asks for <strong>add-only</strong> access and does not read your existing photos. You can change these permissions anytime in <em>iOS Settings → Privacy &amp; Security</em>.</p>
 
         <h3>e) Push notifications</h3>
         <p>If you allow notifications, Apple gives the App a <strong>device push token</strong>. It is stored with your connection so that, when someone sends you a note, a small server function hosted by <strong>Supabase</strong> can ask <strong>Apple Push Notification service</strong> to notify your phone and refresh your widget. The request includes the push tokens and a short notification text (such as the sender's display name). The function does not store this information. You can turn notifications off anytime in iOS Settings.</p>
@@ -122,6 +122,7 @@
         <p>We use the following processors only to run the App:</p>
         <ul>
             <li><strong>Google (Firebase Authentication, Cloud Firestore and Realtime Database)</strong>: anonymous sign-in and storage of connections, notes, games and the shared Draw together board. See <a href="https://firebase.google.com/support/privacy">Firebase Privacy and Security</a>.</li>
+            <li><strong>Cloudflare (R2 and Workers)</strong>: private storage of photos added to notes, and the small service that uploads and delivers them to members of the connection. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.</li>
             <li><strong>Supabase</strong>: hosts the small function that sends notifications. See <a href="https://supabase.com/privacy">Supabase Privacy Policy</a>.</li>
             <li><strong>Apple</strong>: the App Store, push notifications (APNs), camera and photo APIs. See <a href="https://www.apple.com/legal/privacy/">Apple's Privacy Policy</a>.</li>
         </ul>
@@ -129,7 +130,7 @@
 
         <h2>7. Data retention and deletion</h2>
         <ul>
-            <li><strong>Delete for both:</strong> you can delete any note you sent for both of you. Its content is erased from the database and it disappears from the other person's phone. <strong>Delete for me</strong> removes a note from your own phone only.</li>
+            <li><strong>Delete for both:</strong> you can delete any note you sent for both of you. Its content, including its photos, is erased from our storage and it disappears from the other person's phone. <strong>Delete for me</strong> removes a note from your own phone only.</li>
             <li><strong>Notes and games</strong> otherwise remain stored in the connection so both people can see their history.</li>
                 <li><strong>Distance:</strong> turning off "Share distance" deletes your stored approximate location immediately.</li>
                 <li><strong>Draw together board:</strong> either member can clear it at any time with the trash button, which erases it from our database.</li>
