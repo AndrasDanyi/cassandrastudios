@@ -77,6 +77,8 @@
   }
   html {
     scroll-behavior: smooth;
+    /* Each scroll lands on the start of a section (the snap-start elements in App.tsx). */
+    scroll-snap-type: y mandatory;
   }
   body {
     margin: 0;

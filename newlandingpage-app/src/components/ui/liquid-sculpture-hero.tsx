@@ -1104,6 +1104,11 @@ export interface SculptureHeroProps {
   showCredit?: boolean
   className?: string
   style?: React.CSSProperties
+  /**
+   * Replace the particle sculpture with your own full-bleed visual (rendered
+   * behind the nav and copy). The particle engine is not started when set.
+   */
+  visual?: React.ReactNode
 }
 
 const DEFAULTS = {
@@ -1376,7 +1381,9 @@ export default function SculptureHero(props: SculptureHeroProps) {
     showCredit = true,
     className,
     style,
+    visual,
   } = props
+  const hasVisual = visual != null
 
   const rootRef = React.useRef<HTMLElement>(null)
   const stageRef = React.useRef<HTMLDivElement>(null)
@@ -1491,7 +1498,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
   React.useEffect(() => {
     const root = rootRef.current
     const stage = stageRef.current
-    if (!root || !stage) return
+    if (!root || !stage || hasVisual) return
     // a fresh canvas per engine: a released WebGL context can never be reused
     const canvas = document.createElement("canvas")
     canvas.className = "sh-canvas"
@@ -1576,14 +1583,14 @@ export default function SculptureHero(props: SculptureHeroProps) {
       canvas.remove()
       delete root.dataset.gl
     }
-  }, [relayout])
+  }, [relayout, hasVisual])
 
   // (re)load the sculpture whenever the theme or layout asks for another image;
   // the canvas dips out while the static image covers the swap
   React.useEffect(() => {
     const root = rootRef.current
     const engine = engineRef.current
-    if (!root) return
+    if (!root || hasVisual) return
     let cancelled = false
     const image = new Image()
     image.crossOrigin = "anonymous"
@@ -1619,7 +1626,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
       image.onload = null
       image.onerror = null
     }
-  }, [activeSrc, relayout])
+  }, [activeSrc, relayout, hasVisual])
 
   // live option updates without re-creating the engine
   React.useEffect(() => {
@@ -1648,15 +1655,24 @@ export default function SculptureHero(props: SculptureHeroProps) {
   return (
     <section ref={rootRef} className={"sh-root" + (className ? " " + className : "")} style={{ ...vars, ...style }}>
       <style>{CSS}</style>
-      {backdropText ? (
+      {hasVisual ? (
+        <div className="sh-visual" style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+          {visual}
+        </div>
+      ) : null}
+      {!hasVisual && backdropText ? (
         <div ref={backdropRef} className="sh-backdrop" aria-hidden="true">
           {backdropText}
         </div>
       ) : null}
-      <div ref={stageRef} className="sh-stage" aria-hidden="true">
-        <img ref={imgRef} className="sh-fallback" src={activeSrc} alt="" crossOrigin="anonymous" draggable={false} />
-      </div>
-      <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{imageAlt}</span>
+      {!hasVisual && (
+        <>
+          <div ref={stageRef} className="sh-stage" aria-hidden="true">
+            <img ref={imgRef} className="sh-fallback" src={activeSrc} alt="" crossOrigin="anonymous" draggable={false} />
+          </div>
+          <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{imageAlt}</span>
+        </>
+      )}
 
       {showNav && (
         <nav ref={navRef} className="sh-nav" aria-label="Primary">
@@ -1694,7 +1710,7 @@ export default function SculptureHero(props: SculptureHeroProps) {
         </nav>
       )}
 
-      {interactive && hintText ? (
+      {!hasVisual && interactive && hintText ? (
         <div ref={hintRef} className="sh-hint" aria-hidden="true">
           {hintText}
         </div>
