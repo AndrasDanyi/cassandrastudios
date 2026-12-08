@@ -15,7 +15,8 @@ import { gsap } from "gsap"
  * the card then morphs into a five-step build log and into a preview card
  * for the app it "made". Nothing is generated: it is a front end.
  *
- * Local additions: `showModel`, `showAttach` and `hintAction`.
+ * Local additions: `showModel`, `showAttach`, `hintAction`, and `fromField` (an email line at the top).
+ * `onSubmit` may return a promise; the box clears only if it doesn't resolve to false.
  */
 
 export type ComposerIcon = "spark" | "eye" | "code" | "chat" | "phone" | "rocket" | "window" | "bars" | "game" | "bolt"
@@ -31,6 +32,9 @@ export type ComposerSubmit = {
   platform: string
   model: string
   files: string[]
+  /** The sender's email and name, when `fromField` is on. */
+  from: string
+  name: string
 }
 
 export interface PromptComposerProps {
@@ -54,8 +58,16 @@ export interface PromptComposerProps {
   showModel?: boolean
   /** Show the attach-a-file button. */
   showAttach?: boolean
+  /** An email line at the top of the box ("From"). Sending needs a valid address in it. */
+  fromField?: boolean
+  fromLabel?: string
+  fromPlaceholder?: string
+  /** The other half of that row: the sender's name (optional to fill in). */
+  nameLabel?: string
+  namePlaceholder?: string
   accent?: ComposerAccent
-  onSubmit?: (submission: ComposerSubmit) => void
+  /** Return (a promise of) false to keep what was typed, e.g. when sending failed. */
+  onSubmit?: (submission: ComposerSubmit) => void | boolean | Promise<void | boolean>
   className?: string
 }
 
@@ -157,6 +169,11 @@ export default function PromptComposer({
   hintAction = "build",
   showModel = true,
   showAttach = true,
+  fromField = false,
+  fromLabel = "From",
+  fromPlaceholder = "you@email.com",
+  nameLabel = "Name",
+  namePlaceholder = "Your name",
   accent = "ice",
   onSubmit,
   className,
@@ -167,6 +184,7 @@ export default function PromptComposer({
 
   const cardRef = React.useRef(null as HTMLFormElement | null)
   const inputRef = React.useRef(null as HTMLTextAreaElement | null)
+  const fromRef = React.useRef(null as HTMLInputElement | null)
   const fileRef = React.useRef(null as HTMLInputElement | null)
   const modelBtnRef = React.useRef(null as HTMLButtonElement | null)
   const menuRef = React.useRef(null as HTMLDivElement | null)
@@ -184,22 +202,35 @@ export default function PromptComposer({
   const [typed, setTyped] = React.useState("")
   const [focused, setFocused] = React.useState(false)
   const [nudge, setNudge] = React.useState(false)
+  const [from, setFrom] = React.useState("")
+  const [name, setName] = React.useState("")
+  const [sending, setSending] = React.useState(false)
 
   const note = (i: number) => (modelNotes && modelNotes[i]) || (i === 0 ? "Fastest drafts" : i === models.length - 1 ? "Most careful" : "Balanced")
 
   const submit = (e?: { preventDefault: () => void }) => {
     if (e) e.preventDefault()
+    if (sending) return
     const text = prompt.trim()
-    if (!text) {
+    const sender = from.trim()
+    const shake = (el: HTMLElement | null) => {
       setNudge(true)
       window.setTimeout(() => setNudge(false), 500)
-      inputRef.current?.focus()
-      return
+      el?.focus()
     }
-    onSubmit?.({ prompt: text, platform: platforms[platform]?.label || "", model: models[model] || "", files })
+    if (!text) return shake(inputRef.current)
+    if (fromField && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)) return shake(fromRef.current)
+    const result = onSubmit?.({ prompt: text, platform: platforms[platform]?.label || "", model: models[model] || "", files, from: sender, name: name.trim() })
     if (!simulate) {
-      setPrompt("")
-      setFiles([])
+      const clear = (ok: void | boolean) => {
+        if (ok === false) return
+        setPrompt("")
+        setFiles([])
+      }
+      if (result instanceof Promise) {
+        setSending(true)
+        result.then(clear, () => {}).finally(() => setSending(false))
+      } else clear(result)
       return
     }
     if (cardRef.current) prevHeight.current = cardRef.current.offsetHeight
@@ -333,7 +364,7 @@ export default function PromptComposer({
   }
 
   const empty = !prompt
-  const ids = { input: uid + "-input", menu: uid + "-menu" }
+  const ids = { input: uid + "-input", menu: uid + "-menu", from: uid + "-from", name: uid + "-name" }
   const style = {
     "--ppc-a1": tone.a1,
     "--ppc-a2": tone.a2,
@@ -349,6 +380,48 @@ export default function PromptComposer({
         <span className="ppc-sheen" aria-hidden="true" />
         {phase === "idle" && (
           <>
+            {fromField && (
+              <div className="ppc-from ppc-enter">
+                <div className="ppc-from-cell">
+                  <label htmlFor={ids.name}>{nameLabel}</label>
+                  <input
+                    id={ids.name}
+                    type="text"
+                    autoComplete="name"
+                    placeholder={namePlaceholder}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    onKeyDown={(e) => {
+                      // Enter moves on to the email.
+                      if (e.key !== "Enter") return
+                      e.preventDefault()
+                      fromRef.current?.focus()
+                    }}
+                  />
+                </div>
+                <div className="ppc-from-cell">
+                  <label htmlFor={ids.from}>{fromLabel}</label>
+                  <input
+                    ref={fromRef}
+                    id={ids.from}
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    spellCheck={false}
+                    placeholder={fromPlaceholder}
+                    value={from}
+                    onChange={(e) => setFrom(e.target.value)}
+                    onKeyDown={(e) => {
+                      // Enter here moves on to the message instead of sending half a note.
+                      if (e.key !== "Enter") return
+                      e.preventDefault()
+                      if (prompt.trim()) submit()
+                      else inputRef.current?.focus()
+                    }}
+                  />
+                </div>
+              </div>
+            )}
             <div className="ppc-field ppc-enter">
               <label htmlFor={ids.input} className="ppc-sr">
                 Describe the app you want
@@ -465,7 +538,7 @@ export default function PromptComposer({
                     />
                   </>
                 )}
-                <button type="submit" className="ppc-send" aria-label="Send" data-ready={empty ? "false" : "true"}>
+                <button type="submit" className="ppc-send" aria-label="Send" disabled={sending} data-sending={sending ? "true" : "false"} data-ready={empty ? "false" : "true"}>
                   <PixelIcon name="arrow" />
                 </button>
               </div>
@@ -571,6 +644,14 @@ const PPC_CSS = `
 @keyframes ppc-nudge{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 .ppc-sheen{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.075),transparent 55%);opacity:.9}
 .ppc-field{position:relative}
+.ppc-from{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:-4px 0 16px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.09)}
+.ppc-from-cell{display:flex;align-items:center;gap:12px;min-width:0}
+.ppc-from-cell+.ppc-from-cell{padding-left:16px;margin-left:16px;border-left:1px solid rgba(255,255,255,.09)}
+.ppc-from label{flex:none;font-size:13px;color:#8d8e94}
+.ppc-from input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ppc-fg);font:inherit;font-size:15px;padding:0}
+.ppc-from input::placeholder{color:#6c6d73}
+.ppc-root .ppc-from input:focus-visible{outline:none}
+.ppc-send[data-sending="true"]{animation:ppc-ready .9s ease-in-out infinite;cursor:progress}
 .ppc-input{display:block;width:100%;min-height:52px;max-height:180px;resize:none;border:0;outline:0;background:transparent;color:var(--ppc-fg);font:inherit;font-size:16px;line-height:1.55;letter-spacing:.005em;padding:0;field-sizing:content}
 .ppc-root .ppc-input:focus-visible{outline:none}
 .ppc-ph{position:absolute;left:0;top:0;right:0;font-size:16px;line-height:1.55;color:#85868b;pointer-events:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

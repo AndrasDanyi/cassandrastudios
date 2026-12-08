@@ -74,11 +74,43 @@ const ABOUT_PHOTO =
 
 const EMAIL = "hello@cassandrastudios.com"
 
-/** "Have an idea?" has no backend: sending opens the visitor's email app with the idea written in. */
-function sendIdea({ prompt, platform }: ComposerSubmit) {
+/*
+ * "Have an idea?" sends through Web3Forms (web3forms.com): the site is static, so the form posts there and
+ * Web3Forms emails it to the inbox the access key was made for. The key is meant to sit in public code: it can
+ * only send to that one inbox. Get one free at web3forms.com by entering hello@cassandrastudios.com.
+ * Until it's filled in, sending fails and the page offers a ready-made email instead.
+ */
+const WEB3FORMS_KEY = "150e53ed-16c2-4b93-ad60-f4633db86a4a"
+
+async function sendIdea({ prompt, platform, from, name }: ComposerSubmit): Promise<boolean> {
+  if (!WEB3FORMS_KEY) return false
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: `App idea: ${platform}${name ? ` from ${name}` : ""}`,
+        from_name: name || "cassandrastudios.com",
+        replyto: from,
+        name: name || "(not given)",
+        email: from,
+        platform,
+        message: prompt,
+      }),
+    })
+    const data = await res.json().catch(() => null)
+    return res.ok && data?.success === true
+  } catch {
+    return false
+  }
+}
+
+/** The fallback: the same message as a ready-to-send email in their own mail app. */
+function ideaMailto({ prompt, platform, name }: ComposerSubmit) {
   const subject = `App idea: ${platform}`
-  const body = `${prompt}\n\nPlatform: ${platform}\n`
-  window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  const body = `${prompt}\n\n${name ? `Name: ${name}\n` : ""}Platform: ${platform}\n`
+  return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -89,11 +121,11 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   )
 }
 
-// What the prompt box types out as examples: who they are, the idea, and how to reach them.
+// What the prompt box types out as examples: who they are and the idea (their email goes in the From line).
 const IDEA_EXAMPLES = [
-  "I'm a fitness coach with 400k followers. I want a workout app for my community. Reach me at sam@email.com",
-  "I run a cooking channel. An app for my weekly meal plans and shopping lists. My email: mia@email.com",
-  "I'm a language teacher on TikTok. A daily practice app for my students. Contact: leo@email.com",
+  "I'm a fitness coach with 400k followers. I want a workout app for my community...",
+  "I run a cooking channel. An app for my weekly meal plans and shopping lists...",
+  "I'm a language teacher on TikTok. A daily practice app for my students...",
 ]
 
 /**
@@ -102,6 +134,7 @@ const IDEA_EXAMPLES = [
  */
 function IdeaSection() {
   const [signal, setSignal] = useState<IdeaSignal>({ focused: false, typed: 0, sent: 0, lastIdea: "" })
+  const [status, setStatus] = useState<{ kind: "idle" | "sending" } | { kind: "failed"; mailto: string } | { kind: "sent"; to: string }>({ kind: "idle" })
   const isBox = (t: EventTarget) => (t as HTMLElement).tagName === "TEXTAREA"
 
   return (
@@ -120,7 +153,8 @@ function IdeaSection() {
       >
         <PromptComposer
           simulate={false}
-          placeholder="Who you are, your idea, and your email..."
+          placeholder="Who you are and what you want to build..."
+          fromField
           prompts={IDEA_EXAMPLES}
           platforms={[
             { label: "Mobile app", icon: "phone" },
@@ -131,11 +165,27 @@ function IdeaSection() {
           showModel={false}
           showAttach={false}
           hintAction="send"
-          onSubmit={(sub) => {
-            setSignal((s) => ({ ...s, typed: 0, sent: s.sent + 1, lastIdea: sub.prompt }))
-            sendIdea(sub)
+          onSubmit={async (sub) => {
+            setStatus({ kind: "sending" })
+            const ok = await sendIdea(sub)
+            setStatus(ok ? { kind: "sent", to: sub.from } : { kind: "failed", mailto: ideaMailto(sub) })
+            if (ok) setSignal((s) => ({ ...s, typed: 0, sent: s.sent + 1, lastIdea: sub.prompt }))
+            return ok
           }}
         />
+        <p aria-live="polite" className="mt-4 min-h-5 text-center text-sm text-white/70">
+          {status.kind === "sending" && "Sending..."}
+          {status.kind === "sent" && `Sent. We'll reply to ${status.to}.`}
+          {status.kind === "failed" && (
+            <>
+              Couldn't send it.{" "}
+              <a className="underline underline-offset-4" href={status.mailto}>
+                Send it as an email instead
+              </a>
+              .
+            </>
+          )}
+        </p>
       </div>
     </section>
   )
