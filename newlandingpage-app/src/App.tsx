@@ -1,14 +1,17 @@
 import SculptureHero from "@/components/ui/liquid-sculpture-hero"
 import AsteroidBeltPlanet from "@/components/ui/asteroid-belt-planet"
 import HalftoneWordmarkFooter from "@/components/ui/halftone-wordmark-footer"
-import { WarpCarousel, WARP_CAROUSEL_CARDS, type WarpCard } from "@/components/ui/warp-carousel"
+import GlassFolder, { type ArtPreset } from "@/components/ui/glass-folder-cards"
 import { ArcGallery, type ArcItem } from "@/components/ui/arc-gallery"
+import { Satin } from "@/components/ui/satin"
+import { SectionDots, type SectionDot } from "@/components/ui/section-dots"
 import PromptComposer, { type ComposerSubmit } from "@/components/ui/prompt-composer"
+import { LoomBg, type IdeaSignal } from "@/components/ui/idea-backgrounds"
 import { useState } from "react"
 
 /* ────────────────────────────────────────────────────────────────────
    Cassandra Studios — home page
-   Sections: Hero · Portfolio · Have an idea? · Apps · About · Footer
+   Sections: Hero · Portfolio · Have an idea? · Process · About · Footer
    Placeholders in [ brackets ] still need real copy.
    ──────────────────────────────────────────────────────────────────── */
 
@@ -22,32 +25,23 @@ const apps = [
     name: "Mono Teleprompter",
     line: "The teleprompter that follows your voice.",
     href: `${SITE}/mono/`,
-    color: "#7C5CFF",
+    art: "dusk" as ArtPreset,
     meta: "[ Stat · Stack ]",
   },
   {
     name: "overly attached",
     line: "Little notes on each other's home screen.",
     href: `${SITE}/overlyattached/`,
-    color: "#FF5C8A",
+    art: "ember" as ArtPreset,
     meta: "[ Stat · Stack ]",
   },
   {
     name: "RunBlock",
     line: "Run to unblock your apps.",
     href: `${SITE}/runblock/`,
-    color: "#e8552d",
+    art: "aurora" as ArtPreset,
     meta: "[ Stat · Stack ]",
   },
-]
-
-// Carousel cards: one per app, in the same order as `apps`. Colours borrowed
-// from the component's built-in meshes (purple, pink, orange).
-const [, PURPLE, ORANGE, PINK] = WARP_CAROUSEL_CARDS
-const appCards: WarpCard[] = [
-  { ...PURPLE, title: "Mono\nTeleprompter", value: "01", unit: undefined, footer: "[ Stat ]", detail: "wave" },
-  { ...PINK, title: "overly\nattached", value: "02", unit: undefined, footer: "[ Stat ]", detail: "ring" },
-  { ...ORANGE, title: "RunBlock", value: "03", unit: undefined, footer: "[ Stat ]", detail: "ring" },
 ]
 
 // Arc gallery panels. Placeholder photos from the component's demo until there
@@ -65,8 +59,18 @@ const galleryItems: ArcItem[] = [
   caption: "[ One line about it ]",
 }))
 
-// Matches the page background so the carousel stage blends in.
-const STAGE_BG = "#fafaf9"
+// The dot menu in the top-right corner: one dot per section, top to bottom.
+const SECTIONS: SectionDot[] = [
+  { id: "top", label: "Home" },
+  { id: "portfolio", label: "Portfolio" },
+  { id: "contact", label: "Have an idea?" },
+  { id: "process", label: "Process" },
+  { id: "about", label: "About" },
+]
+
+// About photo: a placeholder from the Satin demo until there's a real portrait (put it in public/ and use "/name.jpg").
+const ABOUT_PHOTO =
+  "https://cdn.21st.dev/assets/mirror/a9/a9a19a4c073cd0d7098c51866a2a1e0f4caf67c042c38c4f47101b2d9e215568.webp"
 
 const EMAIL = "hello@cassandrastudios.com"
 
@@ -85,15 +89,69 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   )
 }
 
+// What the prompt box types out as examples: who they are, the idea, and how to reach them.
+const IDEA_EXAMPLES = [
+  "I'm a fitness coach with 400k followers. I want a workout app for my community. Reach me at sam@email.com",
+  "I run a cooking channel. An app for my weekly meal plans and shopping lists. My email: mia@email.com",
+  "I'm a language teacher on TikTok. A daily practice app for my students. Contact: leo@email.com",
+]
+
+/**
+ * "Have an idea?": the prompt composer over the Temporal Loom, which reacts to it.
+ * (The other candidate backgrounds are still in idea-backgrounds.tsx.)
+ */
+function IdeaSection() {
+  const [signal, setSignal] = useState<IdeaSignal>({ focused: false, typed: 0, sent: 0, lastIdea: "" })
+  const isBox = (t: EventTarget) => (t as HTMLElement).tagName === "TEXTAREA"
+
+  return (
+    <section id="contact" className="relative flex min-h-svh snap-start flex-col justify-center overflow-hidden bg-black px-6 pt-24 pb-[calc(6rem+11svh)] text-white">
+      <LoomBg signal={signal} />
+      <div className="relative mx-auto mb-10 max-w-[720px] text-center">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-white/55">Have an idea?</p>
+        <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">[ Have an idea heading ]</h2>
+        <p className="mt-4 text-white/65">[ Short line: reach out, we might build it together, with revenue sharing. ]</p>
+      </div>
+      <div
+        className="relative w-full"
+        onFocus={(e) => isBox(e.target) && setSignal((s) => ({ ...s, focused: true }))}
+        onBlur={(e) => isBox(e.target) && setSignal((s) => ({ ...s, focused: false }))}
+        onInput={(e) => isBox(e.target) && setSignal((s) => ({ ...s, typed: (e.target as HTMLTextAreaElement).value.length }))}
+      >
+        <PromptComposer
+          simulate={false}
+          placeholder="Who you are, your idea, and your email..."
+          prompts={IDEA_EXAMPLES}
+          platforms={[
+            { label: "Mobile app", icon: "phone" },
+            { label: "Web app", icon: "window" },
+            { label: "Game", icon: "game" },
+            { label: "Other", icon: "spark" },
+          ]}
+          showModel={false}
+          showAttach={false}
+          hintAction="send"
+          onSubmit={(sub) => {
+            setSignal((s) => ({ ...s, typed: 0, sent: s.sent + 1, lastIdea: sub.prompt }))
+            sendIdea(sub)
+          }}
+        />
+      </div>
+    </section>
+  )
+}
+
 export default function App() {
-  const [active, setActive] = useState(0)
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <SectionDots sections={SECTIONS} />
+
       {/* ── 1. Hero: original layout, planet as the visual ────────── */}
+      <div id="top">
       <SculptureHero
         brand="Cassandra Studios"
         navLinks={[
-          { label: "Work", href: "#work" },
+          { label: "Work", href: "#portfolio" },
           { label: "Process", href: "#process" },
           { label: "Pricing", href: "#pricing" },
           { label: "About", href: "#about" },
@@ -104,7 +162,7 @@ export default function App() {
         headlineAccent="working product."
         body="I help founders turn a clear problem into a focused web app they can put in front of real users — with scope, timeline, and price agreed upfront."
         primaryCta={{ label: "Discuss your project", href: "#contact" }}
-        secondaryCta={{ label: "See selected work", href: "#work" }}
+        secondaryCta={{ label: "See selected work", href: "#portfolio" }}
         theme="dark"
         darkBackground="#000000"
         themeToggle={false}
@@ -112,8 +170,10 @@ export default function App() {
         visual={<AsteroidBeltPlanet height="100%" params={PLANET} />}
         className="snap-start"
       />
+      </div>
 
       {/* ── 2. Portfolio: arc gallery ────────────────────────────────── */}
+      <div id="portfolio">
       <ArcGallery
         items={galleryItems}
         drift={1.5}
@@ -136,72 +196,63 @@ export default function App() {
           </h2>
         </div>
       </ArcGallery>
+      </div>
 
       {/* ── 3. Have an idea?: prompt composer → email ───────────────── */}
+      <IdeaSection />
+
+      {/* ── 4. Process: glass folders on a dot grid ────────────────── */}
       <section
-        id="contact"
-        className="relative flex min-h-svh snap-start flex-col justify-center px-6 py-24 text-white"
-        style={{
-          background:
-            "radial-gradient(40% 35% at 30% 35%, rgba(95,178,242,.22), transparent 70%), radial-gradient(35% 30% at 72% 65%, rgba(196,140,255,.18), transparent 70%), #000",
-        }}
+        id="process"
+        className="dark relative flex min-h-svh snap-start flex-col justify-center bg-black px-6 py-24 text-foreground"
       >
-        <div className="mx-auto mb-10 max-w-[720px] text-center">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-white/55">Have an idea?</p>
-          <h2 className="text-3xl font-semibold tracking-tight md:text-5xl">[ Have an idea heading ]</h2>
-          <p className="mt-4 text-white/65">[ Short line: reach out, we might build it together, with revenue sharing. ]</p>
-        </div>
-        <PromptComposer
-          simulate={false}
-          showModel={false}
-          showAttach={false}
-          hintAction="send"
-          onSubmit={sendIdea}
+        {/* A faint dot grid that fades in from the top, so the section blends out of the one above. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: "radial-gradient(rgba(255,255,255,0.13) 1px, transparent 1.3px)",
+            backgroundSize: "22px 22px",
+            maskImage: "linear-gradient(to bottom, transparent, #000 35%)",
+            WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 35%)",
+          }}
         />
-      </section>
-
-      {/* ── 4. Apps: warp carousel ─────────────────────────────────── */}
-      <section id="work" className="dark snap-start border-t border-border bg-black text-foreground">
-        <div className="mx-auto max-w-6xl px-6 pt-20 md:pt-28">
-          <Eyebrow>Apps</Eyebrow>
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">[ Apps heading ]</h2>
-        </div>
-        <WarpCarousel
-          cards={appCards}
-          step={1}
-          background={STAGE_BG}
-          ariaLabel="Our apps"
-          onIndexChange={setActive}
-          // The stage is 720 × 440 units and scales to whichever side runs out first;
-          // a height of 61% of the width lets it fill the full screen width.
-          style={{ height: "min(61vw, 900px)" }}
-        />
-        <div className="mx-auto flex max-w-6xl flex-col items-center px-6 pb-20 text-center md:pb-28">
-          <h3 className="text-xl font-semibold tracking-tight">{apps[active].name}</h3>
-          <p className="mt-1 text-muted-foreground">{apps[active].line}</p>
-          <a
-            href={apps[active].href}
-            className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
-          >
-            View app →
-          </a>
-        </div>
-      </section>
-
-      {/* ── 5. About ───────────────────────────────────────────────── */}
-      <section id="about" className="dark snap-start border-t border-border bg-black text-foreground">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-20 md:grid-cols-[220px_1fr] md:py-28">
-          <div
-            aria-hidden="true"
-            className="flex aspect-square w-44 items-center justify-center rounded-3xl border border-dashed border-border text-sm text-muted-foreground md:w-full"
-          >
-            [ Photo ]
+        <div className="relative mx-auto w-full max-w-6xl">
+          <Eyebrow>Process</Eyebrow>
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">[ Process heading ]</h2>
+          <div className="mt-16 grid grid-cols-1 items-end justify-items-center gap-x-14 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+            {apps.map((app, i) => (
+              <GlassFolder
+                key={app.name}
+                label={app.name}
+                meta={app.line}
+                tone="dark"
+                art={app.art}
+                seed={i * 4 + 3}
+                action="none"
+                appearDelay={i * 140}
+                files={[
+                  { name: "Visit the app", meta: app.href.replace("https://", ""), href: app.href },
+                  { name: "[ Stat ]", meta: "[ e.g. downloads ]" },
+                  { name: "[ Stack ]", meta: "[ e.g. Swift · Supabase ]" },
+                ]}
+              />
+            ))}
           </div>
-          <div>
+          <p className="mt-14 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+            Hover to lean · Click to open
+          </p>
+        </div>
+      </section>
+
+      {/* ── 5. About: text left, photo printed on satin right ─────────── */}
+      <section id="about" className="dark flex min-h-svh snap-start items-center bg-black px-6 py-16 text-white md:px-[5vw]">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:grid-cols-[1fr_auto] md:gap-[6vw]">
+          <div className="text-center md:text-left">
             <Eyebrow>About</Eyebrow>
-            <h2 className="mb-4 text-3xl font-semibold tracking-tight md:text-4xl">[ About heading ]</h2>
-            <p className="mb-6 max-w-xl text-muted-foreground">[ A few lines about Andris and the studio. ]</p>
-            <div className="flex flex-wrap gap-5 text-sm font-medium">
+            <h2 className="mb-4 text-3xl font-semibold tracking-tight md:text-5xl">[ About heading ]</h2>
+            <p className="mx-auto mb-6 max-w-md text-white/65 md:mx-0">[ A few lines about Andris and the studio. ]</p>
+            <div className="flex flex-wrap justify-center gap-5 text-sm font-medium md:justify-start">
               <a href="#" className="underline-offset-4 hover:underline">
                 [ LinkedIn ]
               </a>
@@ -212,12 +263,19 @@ export default function App() {
                 hello@cassandrastudios.com
               </a>
             </div>
+            <p className="mt-10 font-mono text-[11px] uppercase tracking-[0.18em] text-white/40 pointer-coarse:hidden">
+              Press and hold the photo
+            </p>
+          </div>
+          {/* The sheet drops onto the "table" the first time it scrolls into view. */}
+          <div className="mx-auto aspect-[4/5] w-[min(32rem,88vw)] md:h-[80svh] md:w-auto">
+            <Satin src={ABOUT_PHOTO} alt="[ Photo of Andris ]" />
           </div>
         </div>
       </section>
 
       {/* ── 6. Footer ──────────────────────────────────────────────── */}
-      <div className="snap-start">
+      <div id="footer" className="snap-start">
       <HalftoneWordmarkFooter
         wordmark="cassandra"
         label="Cassandra Studios"
