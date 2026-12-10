@@ -30,11 +30,11 @@
     <main>
         <a class="backlink" href="/mono">← Mono Teleprompter</a>
         <h1>Privacy Policy</h1>
-        <p class="updated"><strong>Last updated: 4 December 2026</strong></p>
+        <p class="updated"><strong>Last updated: 10 December 2026</strong></p>
 
         <p class="intro">This Privacy Policy explains how <strong>Cassandra Studios EOOD</strong> ("we", "us", "our") handles information in connection with the <strong>Mono Teleprompter</strong> apps for iPhone, iPad and Mac (together, the "App"). Where the Mac app works differently, section 2(i) explains how.</p>
 
-        <p>Mono Teleprompter lets you paste a script and read it back while optionally recording yourself, with the text following your voice. We built it to be <strong>private by design: there are no accounts and we operate no servers of our own, so none of your scripts, recordings, or audio ever reach us.</strong> Everything you create stays on your device. To run the App we use two service providers: <strong>RevenueCat</strong> to manage purchases, and <strong>PostHog</strong> for anonymous usage analytics (for example, how many people finish the onboarding). Neither receives your scripts, recordings, or audio.</p>
+        <p>Mono Teleprompter lets you paste a script and read it back while optionally recording yourself, with the text following your voice. We built it to be <strong>private by design: there are no accounts and we operate no servers of our own, so none of your scripts, recordings, or audio ever reach us.</strong> Everything you create stays on your devices and, if you use iCloud, in your own private iCloud account, which we cannot access. To run the App we use two service providers: <strong>RevenueCat</strong> to manage purchases, and <strong>PostHog</strong> for anonymous usage analytics (for example, how many people finish the onboarding). Neither receives your scripts, recordings, or audio.</p>
 
         <hr>
 
@@ -73,6 +73,7 @@
 
         <h3>c) Scripts and settings</h3>
         <p>The scripts you paste or type, and your preferences (font, speed, layout, and similar), are stored <strong>locally on your device</strong>. They are not synced to us and we operate no servers that could receive them.</p>
+        <p><strong>iCloud sync:</strong> if you are signed in to iCloud, your scripts (their text, titles, tags and similar script details) are also synced between your own devices through <strong>your private iCloud database</strong> (Apple CloudKit). This data is stored by Apple in your iCloud account under <a href="https://www.apple.com/legal/privacy/">Apple's Privacy Policy</a>; we cannot see or access it. Recordings and settings are not synced. To stop syncing, turn off iCloud for the App in your device's iCloud settings; scripts already on a device stay there.</p>
 
         <h3>d) Photos access</h3>
         <p>When you choose to save a recording to your photo library, the App requests <strong>add-only</strong> access to Photos in order to write that single video. The App does not read, browse, or receive your existing photos or videos.</p>
@@ -90,10 +91,11 @@
         <p>If you have enabled Apple's optional "Share With App Developers" setting, Apple may provide us with aggregated, anonymized crash and performance reports. This is controlled by you in iOS Settings and contains none of your recordings, audio, or scripts.</p>
 
         <h3>i) Mono for Mac</h3>
-        <p>The Mac app is a teleprompter only. It <strong>does not record</strong> video or audio and does not use the camera. Specifically:</p>
+        <p>The Mac app is a teleprompter that can also record you while you read. Specifically:</p>
         <ul>
-            <li><strong>Microphone and speech recognition:</strong> used only for voice-follow scrolling, as described in (b). Nothing is recorded or saved. You can revoke access in <strong>System Settings → Privacy &amp; Security</strong>.</li>
-            <li><strong>Scripts and settings</strong> are stored locally on your Mac.</li>
+            <li><strong>Camera and microphone recording:</strong> only when you start a take, the Mac app records your camera and microphone into a movie file saved in the <strong>Movies/Mono</strong> folder on your Mac. The prompter text is not part of the recording. We never upload, transmit, or receive your recordings. You can revoke camera or microphone access in <strong>System Settings → Privacy &amp; Security</strong>.</li>
+            <li><strong>Speech recognition:</strong> used only for voice-follow scrolling, as described in (b). The audio used for it is not saved.</li>
+            <li><strong>Scripts and settings</strong> are stored locally on your Mac; scripts also sync through your own iCloud as described in (c).</li>
             <li><strong>Hidden from screen capture:</strong> by default the prompter window is excluded from screen sharing, screenshots and screen recordings, so other people on a call don't see your script.</li>
             <li><strong>Phone remote (optional, off by default):</strong> if you turn it on, the Mac app runs a small web server on your local network so a phone on the same Wi-Fi can control the prompter from its browser. It is protected by a private link key, works only on your local network, and sends nothing to us or over the internet.</li>
             <li><strong>Purchases</strong> (the free 7-day trial item, Mono for Mac Lifetime, or Mono Pro) are handled by Apple and RevenueCat as described in (e).</li>
